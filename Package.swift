@@ -11,11 +11,14 @@ let package = Package(
     platforms: [.iOS(.v18), .macOS(.v15)],
     products: [
         .library(name: "StationKit", targets: ["StationKit"]),
-        .library(name: "StationUI", targets: ["StationUI"])
+        .library(name: "StationUI", targets: ["StationUI"]),
+        .library(name: "StationFiles", targets: ["StationFiles"])
     ],
     targets: [
         .target(name: "StationKit"),
         .target(name: "StationUI", dependencies: ["StationKit"]),
-        .testTarget(name: "StationKitTests", dependencies: ["StationKit"])
+        .target(name: "StationFiles"),
+        .testTarget(name: "StationKitTests", dependencies: ["StationKit"]),
+        .testTarget(name: "StationFilesTests", dependencies: ["StationFiles"])
     ]
 )
