@@ -14,3 +14,7 @@ Apps depend on a tagged version:
 ```
 
 Test with `swift test`.
+
+## Launch animation (0.2.0)
+
+`SuiteSplashView(app:onFinished:)` in StationUI is the launch animation for every app: the icon's pieces come together and the app's colour appears where they overlap, each app with its own motion (Heuristic Eval: diagonal meet; Usability Lab: phone rises, circle drops with a bounce; Findings Hub: three cards arrive one after another). About 1.3 s, never blocks touches, Reduce Motion fades in. Put it in a ZStack above the root view and remove it in `onFinished` with a 0.35 s fade. `SuiteMark(app:size:)` draws the finished mark.
