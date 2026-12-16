@@ -49,6 +49,41 @@ public enum SuiteApp: String, CaseIterable, Sendable {
     public static let tagline = "Simple tools for UX research"
 }
 
+/// The `method:` values a findings file can carry: the three apps' methods,
+/// plus kinds of research brought in from other tools (Findings Hub's
+/// spreadsheet import). Files from other tools use `app: other`.
+public enum SuiteMethod: String, CaseIterable, Sendable {
+    case heuristicEvaluation = "heuristic-evaluation"
+    case usabilityTest = "usability-test"
+    case synthesis
+    case survey
+    case analytics
+    case abTest = "ab-test"
+    case interviews
+    case support
+    case other
+
+    /// The `app:` value for a findings file no Research Station app wrote.
+    public static let otherApp = "other"
+
+    public var name: String {
+        switch self {
+        case .heuristicEvaluation: return "Heuristic evaluation"
+        case .usabilityTest: return "Usability test"
+        case .synthesis: return "Synthesis"
+        case .survey: return "Survey"
+        case .analytics: return "Analytics"
+        case .abTest: return "A/B test"
+        case .interviews: return "Interviews"
+        case .support: return "Support tickets"
+        case .other: return "Other research"
+        }
+    }
+
+    /// Methods a person picks when importing from another tool.
+    public static let imported: [SuiteMethod] = [.survey, .analytics, .abTest, .interviews, .support, .other]
+}
+
 /// Nielsen severity 0–4 (higher is worse), the suite's common scale.
 public enum SuiteSeverity {
     public static let labels = ["Not a problem", "Cosmetic", "Minor", "Major", "Catastrophe"]

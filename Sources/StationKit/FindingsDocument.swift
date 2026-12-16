@@ -21,7 +21,14 @@ import Foundation
 ///     severity: 4                # 0–4, higher is worse
 ///     tags: ["nielsen", "user-control-and-freedom"]
 ///     affected: 2                # evaluators or participants affected
-///     of: 3                      # out of
+///     of: 3                      # out of (0 of 0: no count, e.g. a metric only)
+///     metric_value: 42           # optional metric, for numbers from analytics,
+///     metric_unit: "%"           #   surveys or A/B tests (all metric_* optional
+///     metric_label: "drop-off at payment"  # except metric_value)
+///     metric_n: 12400
+///     metric_n_label: "sessions"
+///     metric_period: "2026-11-01/2026-11-30"
+///     metric_source: "Google Analytics"
 ///     decision: fix-now          # optional: fix-now | later | research | wont-fix
 ///     evidence:
 ///       - kind: finding          # finding | note | task | quote …
@@ -59,6 +66,45 @@ public struct FindingsDocument: Hashable, Sendable {
         }
     }
 
+    /// One number behind a finding: "42% drop-off at payment · 12,400
+    /// sessions". Written as flat `metric_*` fields. Severity stays a
+    /// person's call; a number alone doesn't say how bad something is.
+    public struct Metric: Hashable, Sendable {
+        public var value: Double
+        /// "%", "s", "min", "" …
+        public var unit: String
+        public var label: String
+        /// Sample size, e.g. 12400.
+        public var n: Int?
+        /// What `n` counts, e.g. "sessions", "respondents".
+        public var nLabel: String
+        /// Free text, e.g. "2026-11-01/2026-11-30" or "November 2026".
+        public var period: String
+        /// Where it came from, e.g. "Google Analytics".
+        public var source: String
+
+        public init(value: Double, unit: String = "", label: String = "", n: Int? = nil, nLabel: String = "",
+                    period: String = "", source: String = "") {
+            self.value = value; self.unit = unit; self.label = label; self.n = n
+            self.nLabel = nLabel; self.period = period; self.source = source
+        }
+
+        /// "42%", "12.5 s", "3".
+        public var valueText: String {
+            let number = FindingsDocument.number(value)
+            if unit.isEmpty { return number }
+            return unit == "%" ? number + "%" : "\(number) \(unit)"
+        }
+
+        /// "42% drop-off at payment · 12,400 sessions", for cards and reports.
+        public var summary: String {
+            var text = valueText
+            if !label.isEmpty { text += " " + label }
+            if let n { text += " · " + FindingsDocument.grouped(n) + (nLabel.isEmpty ? "" : " " + nLabel) }
+            return text
+        }
+    }
+
     public struct Finding: Hashable, Sendable {
         public var id: String
         public var title: String
@@ -68,11 +114,12 @@ public struct FindingsDocument: Hashable, Sendable {
         public var affected: Int
         public var of: Int
         public var decision: String?
+        public var metric: Metric?
         public var evidence: [Evidence]
         public init(id: String, title: String, severity: Int, tags: [String] = [], affected: Int = 0, of: Int = 0,
-                    decision: String? = nil, evidence: [Evidence] = []) {
+                    decision: String? = nil, metric: Metric? = nil, evidence: [Evidence] = []) {
             self.id = id; self.title = title; self.severity = severity; self.tags = tags
-            self.affected = affected; self.of = of; self.decision = decision; self.evidence = evidence
+            self.affected = affected; self.of = of; self.decision = decision; self.metric = metric; self.evidence = evidence
         }
     }
 
@@ -129,6 +176,15 @@ public struct FindingsDocument: Hashable, Sendable {
                       "    tags: [\(f.tags.map(Self.quote).joined(separator: ", "))]",
                       "    affected: \(f.affected)",
                       "    of: \(f.of)"]
+                if let m = f.metric {
+                    y.append("    metric_value: \(Self.number(m.value))")
+                    if !m.unit.isEmpty { y.append("    metric_unit: \(Self.quote(m.unit))") }
+                    if !m.label.isEmpty { y.append("    metric_label: \(Self.quote(m.label))") }
+                    if let n = m.n { y.append("    metric_n: \(n)") }
+                    if !m.nLabel.isEmpty { y.append("    metric_n_label: \(Self.quote(m.nLabel))") }
+                    if !m.period.isEmpty { y.append("    metric_period: \(Self.quote(m.period))") }
+                    if !m.source.isEmpty { y.append("    metric_source: \(Self.quote(m.source))") }
+                }
                 if let d = f.decision { y.append("    decision: \(d)") }
                 if f.evidence.isEmpty {
                     y.append("    evidence: []")
@@ -212,8 +268,21 @@ public struct FindingsDocument: Hashable, Sendable {
         case "affected": f.affected = Int(raw) ?? 0
         case "of": f.of = Int(raw) ?? 0
         case "decision": f.decision = value(raw).text
+        case "metric_value": metric(&f) { $0.value = Double(value(raw).text) ?? 0 }
+        case "metric_unit": metric(&f) { $0.unit = value(raw).text }
+        case "metric_label": metric(&f) { $0.label = value(raw).text }
+        case "metric_n": metric(&f) { $0.n = Int(value(raw).text) }
+        case "metric_n_label": metric(&f) { $0.nLabel = value(raw).text }
+        case "metric_period": metric(&f) { $0.period = value(raw).text }
+        case "metric_source": metric(&f) { $0.source = value(raw).text }
         default: break
         }
+    }
+
+    private static func metric(_ f: inout Finding, _ change: (inout Metric) -> Void) {
+        var m = f.metric ?? Metric(value: 0)
+        change(&m)
+        f.metric = m
     }
 
     private static func set(evidence key: String, _ raw: String, on f: inout Finding) {
@@ -294,6 +363,26 @@ public struct FindingsDocument: Hashable, Sendable {
         }
         while out.hasSuffix("-") { out.removeLast() }
         return out
+    }
+
+    /// "42", "12.5", "0.25": no trailing zeros, "." as the decimal point.
+    static func number(_ value: Double) -> String {
+        if value.rounded() == value, abs(value) < 1e15 { return String(Int(value)) }
+        var text = String(format: "%.2f", value)
+        while text.hasSuffix("0") { text.removeLast() }
+        if text.hasSuffix(".") { text.removeLast() }
+        return text
+    }
+
+    /// "12,400".
+    static func grouped(_ n: Int) -> String {
+        let digits = String(abs(n))
+        var out = ""
+        for (i, ch) in digits.enumerated() {
+            if i > 0, (digits.count - i) % 3 == 0 { out.append(",") }
+            out.append(ch)
+        }
+        return (n < 0 ? "-" : "") + out
     }
 
     static func dayString(_ date: Date) -> String {

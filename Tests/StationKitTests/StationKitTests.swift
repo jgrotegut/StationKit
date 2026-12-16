@@ -75,4 +75,51 @@ final class ZipTests: XCTestCase {
     func testCRC32() {
         XCTAssertEqual(CRC32.checksum(Data("123456789".utf8)), 0xCBF43926)
     }
+
+    func testMetricRoundTripAndSummary() throws {
+        let metric = FindingsDocument.Metric(value: 42, unit: "%", label: "drop-off at payment", n: 12400,
+                                             nLabel: "sessions", period: "2026-11-01/2026-11-30", source: "Google Analytics")
+        let doc = FindingsDocument(app: SuiteMethod.otherApp, study: "Checkout analytics", studyID: "a1", method: SuiteMethod.analytics.rawValue,
+                                   findings: [.init(id: "an-1", title: "Drop-off at payment", severity: 3, metric: metric,
+                                                    evidence: [.init(kind: "note", text: "Up from 31%.")])],
+                                   body: "")
+        let text = doc.markdown()
+        XCTAssertTrue(text.contains("    metric_value: 42\n    metric_unit: \"%\""))
+        let read = try FindingsDocument(markdown: text)
+        XCTAssertEqual(read.findings, doc.findings)
+        XCTAssertEqual(read.findings[0].metric?.summary, "42% drop-off at payment · 12,400 sessions")
+        XCTAssertEqual(read.findings[0].affected, 0, "a metric-only finding has no count")
+    }
+
+    func testMetricFormatting() {
+        XCTAssertEqual(FindingsDocument.Metric(value: 12.5, unit: "s", label: "time on task").summary, "12.5 s time on task")
+        XCTAssertEqual(FindingsDocument.Metric(value: 0.25).valueText, "0.25")
+        XCTAssertEqual(FindingsDocument.Metric(value: 3, n: 1234567).summary, "3 · 1,234,567")
+    }
+
+    func testFilesWithoutMetricsAndHandWrittenMetricsStillRead() throws {
+        let text = """
+        ---
+        rs: 1
+        app: other
+        study: "Survey"
+        method: survey
+        findings:
+          - id: "s1"
+            title: "Hard to find pricing"
+            severity: 2
+            metric_value: 38.5   # percent of respondents
+            metric_unit: "%"
+            metric_n: 120
+            metric_n_label: "respondents"
+          - id: "s2"
+            title: "No number here"
+            severity: 1
+        ---
+        """
+        let doc = try FindingsDocument(markdown: text)
+        XCTAssertEqual(doc.findings[0].metric?.summary, "38.5% · 120 respondents")
+        XCTAssertNil(doc.findings[1].metric)
+        XCTAssertEqual(SuiteMethod(rawValue: doc.method)?.name, "Survey")
+    }
 }
