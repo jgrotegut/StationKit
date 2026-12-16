@@ -70,3 +70,9 @@ final class FindingsDocumentTests: XCTestCase {
         XCTAssertEqual(SuiteApp.allCases.map(\.id), ["heuristic-eval", "usability-lab", "findings-hub"])
     }
 }
+
+final class ZipTests: XCTestCase {
+    func testCRC32() {
+        XCTAssertEqual(CRC32.checksum(Data("123456789".utf8)), 0xCBF43926)
+    }
+}
