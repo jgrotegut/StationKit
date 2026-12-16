@@ -41,4 +41,4 @@ Each app needs the iCloud Documents capability with its container, and an `NSUbi
 
 ## Numbers on findings (0.4.0)
 
-`FindingsDocument.Finding.metric` holds one number behind a finding (flat `metric_*` fields in the file): `Metric(value: 42, unit: "%", label: "drop-off at payment", n: 12400, nLabel: "sessions").summary` is "42% drop-off at payment · 12,400 sessions". `SuiteMethod` lists the method ids, including survey, analytics, ab-test, interviews, support and other for research from other tools (`app: other`). Files stay `rs: 1`; older readers skip the new fields.
+`FindingsDocument.Finding.metric` holds one number behind a finding (flat `metric_*` fields in the file): `Metric(value: 42, unit: "%", label: "drop-off at payment", n: 12400, nLabel: "sessions").summary` is "42% drop-off at payment · 12,400 sessions". `SuiteMethod` lists the method ids, including survey, analytics, ab-test, interviews, support and other for research from other tools (`app: import`). Files stay `rs: 1`; older readers skip the new fields.

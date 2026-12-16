@@ -79,7 +79,7 @@ final class ZipTests: XCTestCase {
     func testMetricRoundTripAndSummary() throws {
         let metric = FindingsDocument.Metric(value: 42, unit: "%", label: "drop-off at payment", n: 12400,
                                              nLabel: "sessions", period: "2026-11-01/2026-11-30", source: "Google Analytics")
-        let doc = FindingsDocument(app: SuiteMethod.otherApp, study: "Checkout analytics", studyID: "a1", method: SuiteMethod.analytics.rawValue,
+        let doc = FindingsDocument(app: SuiteMethod.importedApp, study: "Checkout analytics", studyID: "a1", method: SuiteMethod.analytics.rawValue,
                                    findings: [.init(id: "an-1", title: "Drop-off at payment", severity: 3, metric: metric,
                                                     evidence: [.init(kind: "note", text: "Up from 31%.")])],
                                    body: "")
@@ -101,7 +101,7 @@ final class ZipTests: XCTestCase {
         let text = """
         ---
         rs: 1
-        app: other
+        app: import
         study: "Survey"
         method: survey
         findings:

@@ -51,7 +51,7 @@ public enum SuiteApp: String, CaseIterable, Sendable {
 
 /// The `method:` values a findings file can carry: the three apps' methods,
 /// plus kinds of research brought in from other tools (Findings Hub's
-/// spreadsheet import). Files from other tools use `app: other`.
+/// spreadsheet import). Files brought in from other tools use `app: import`.
 public enum SuiteMethod: String, CaseIterable, Sendable {
     case heuristicEvaluation = "heuristic-evaluation"
     case usabilityTest = "usability-test"
@@ -63,8 +63,9 @@ public enum SuiteMethod: String, CaseIterable, Sendable {
     case support
     case other
 
-    /// The `app:` value for a findings file no Research Station app wrote.
-    public static let otherApp = "other"
+    /// The `app:` value for findings brought in from another tool (e.g. a
+    /// spreadsheet), not written by a Research Station app.
+    public static let importedApp = "import"
 
     public var name: String {
         switch self {
