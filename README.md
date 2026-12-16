@@ -18,3 +18,23 @@ Test with `swift test`.
 ## Launch animation (0.2.0)
 
 `SuiteSplashView(app:onFinished:)` in StationUI is the launch animation for every app: the icon's pieces come together and the app's colour appears where they overlap, each app with its own motion (Heuristic Eval: diagonal meet; Usability Lab: phone rises, circle drops with a bounce; Findings Hub: three cards arrive one after another). About 1.3 s, never blocks touches, Reduce Motion fades in. Put it in a ZStack above the root view and remove it in `onFinished` with a 0.35 s fade. `SuiteMark(app:size:)` draws the finished mark.
+
+## Files in iCloud or on the device (StationFiles)
+
+`SuiteLibrary` is each app's list of items, in the app's iCloud Drive folder or in `Documents/<Plural item name>` on the device ("Store in iCloud", on by default when signed in). See SUITE.md, "iCloud sync".
+
+```swift
+let library = SuiteLibrary(
+    config: LibraryConfig(folderName: "Evaluations", fileExtension: "heval",
+                          containerIdentifier: "iCloud.org.gutos.research.heuristiceval"),
+    merge: { current, others in try StudyMerge.merge(current, others) })
+await library.start()                       // finds iCloud, watches the folder
+library.items                               // newest first, with download state
+let url = library.newItemURL(named: "Checkout review")
+try await SuiteLibrary.write(data, to: url) // coordinated
+let data = try await SuiteLibrary.read(url) // downloads first if needed
+try await library.setStoreInICloud(false)   // moves every item; ask first
+let watcher = ItemWatcher(url: url) { _ in /* reload if the data changed */ }
+```
+
+Each app needs the iCloud Documents capability with its container, and an `NSUbiquitousContainers` entry in Info.plist (`NSUbiquitousContainerIsDocumentScopePublic` true, `NSUbiquitousContainerName` the app name) so the folder shows in iCloud Drive. Apple platforms only; the tests cover the on-device folder (iCloud needs a signed-in device).
