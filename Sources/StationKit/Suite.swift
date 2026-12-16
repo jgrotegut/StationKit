@@ -36,12 +36,13 @@ public enum SuiteApp: String, CaseIterable, Sendable {
         }
     }
 
-    /// The icon's overlap colour (light, dark), as hex.
+    /// The icon's overlap colour (light, dark), as hex: the "soft pop" set
+    /// from Dec 2026. Findings Hub uses it to mark which app a finding came from.
     public var brandHex: (light: String, dark: String) {
         switch self {
-        case .heuristicEval: return ("EE9595", "EE9595")
-        case .usabilityLab: return ("E9C766", "E9C766")
-        case .findingsHub: return ("B9A9EC", "CFC3F5")
+        case .heuristicEval: return ("F08484", "F69898")
+        case .usabilityLab: return ("EEC654", "F6D87F")
+        case .findingsHub: return ("AB96EC", "C1B1F5")
         }
     }
 
