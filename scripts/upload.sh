@@ -9,10 +9,12 @@
 #                and leave the build number as it was
 #
 # What it does, in order (stops at the first failure):
-#   1. Takes the app's local `main`, fast-forwarded to origin/main, in a clean
-#      temporary worktree (the folders the app sessions work in are not touched).
-#      Refuses if local main has diverged from origin, or if `main` is checked
-#      out somewhere with uncommitted changes.
+#   1. Builds the app's local `main` (local is the primary copy; GitHub is the
+#      remote). If the app folder is on main, it builds there and commits the
+#      bump there; if the folder is on another branch, it uses a temporary
+#      checkout of main. main is fast-forwarded from origin first. Refuses if
+#      local main has diverged from origin, or has uncommitted changes other
+#      than the ones Xcode makes by itself (Package.resolved, xcshareddata).
 #   2. Raises CURRENT_PROJECT_VERSION in project.yml by 1 and runs xcodegen.
 #   3. Archives in Release for each platform, signing with the team account
 #      that is signed in to Xcode (Settings › Accounts) via
@@ -103,8 +105,11 @@ MAIN_AT="$(git -C "$REPO" worktree list --porcelain \
 TEMP_WT=""
 if [ -n "$MAIN_AT" ]; then
     WT="$MAIN_AT"
-    [ -z "$(git -C "$WT" status --porcelain)" ] \
-        || fail "main is checked out at $WT with uncommitted changes. Commit or stash them first."
+    # Files Xcode rewrites by itself (Package.resolved, xcshareddata) don't count.
+    DIRTY="$(git -C "$WT" status --porcelain | grep -vE 'Package\.resolved$|xcshareddata/' || true)"
+    [ -z "$DIRTY" ] \
+        || fail "main is checked out at $WT with uncommitted changes. Commit or stash them first:
+$DIRTY"
     [ "$BEHIND" -eq 0 ] || git -C "$WT" merge -q --ff-only origin/main || fail "Could not fast-forward main at $WT"
 else
     [ "$BEHIND" -eq 0 ] || git -C "$REPO" fetch -q origin main:main || fail "Could not fast-forward local main"
@@ -115,11 +120,17 @@ else
     TEMP_WT="$WT"
 fi
 
+PRE_DIRTY="$(git -C "$WT" diff --name-only)"
 cleanup() {
     # Put back anything the build changed that wasn't committed (the bump on
     # --no-upload or a failure, Package.resolved files Xcode rewrote), then
     # remove the temporary worktree.
-    git -C "$WT" checkout -q -- . 2>/dev/null || true
+    # Only files that were unchanged before the run are put back, so Xcode's
+    # own edits in a person's folder stay as they were.
+    local f
+    git -C "$WT" diff --name-only 2>/dev/null | while IFS= read -r f; do
+        printf '%s\n' "$PRE_DIRTY" | grep -qxF "$f" || git -C "$WT" checkout -q -- "$f" 2>/dev/null || true
+    done
     if [ -n "$TEMP_WT" ]; then
         git -C "$REPO" worktree remove --force "$TEMP_WT" 2>/dev/null || true
     fi
