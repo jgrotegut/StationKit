@@ -349,14 +349,19 @@ public final class SuiteLibrary {
         }
     }
 
-    nonisolated static func uniqueURL(named name: String, fileExtension: String, in folder: URL) -> URL {
-        let cleaned = name.trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-")
-        let stem = cleaned.isEmpty ? "Untitled" : cleaned
+    /// A free file URL in `folder` for an item titled `name`: "Name.ext",
+    /// then "Name 2.ext", and so on. Slashes and colons become hyphens, a
+    /// leading dot is dropped, and long titles are cut to 100 characters.
+    /// `keeping` is the item's current URL when renaming, so it doesn't count
+    /// as taken. Counts items still in iCloud too.
+    public nonisolated static func uniqueURL(named name: String, fileExtension: String, in folder: URL,
+                                             keeping current: URL? = nil) -> URL {
+        let stem = fileStem(for: name)
         var n = 1
         while true {
             let candidate = n == 1 ? stem : "\(stem) \(n)"
             let url = folder.appendingPathComponent(candidate).appendingPathExtension(fileExtension)
+            if let current, url.standardizedFileURL.path == current.standardizedFileURL.path { return url }
             // A file still in iCloud may show as a hidden ".Name.ext.icloud".
             let placeholder = folder.appendingPathComponent(".\(url.lastPathComponent).icloud")
             if !FileManager.default.fileExists(atPath: url.path), !FileManager.default.fileExists(atPath: placeholder.path) {
@@ -364,6 +369,42 @@ public final class SuiteLibrary {
             }
             n += 1
         }
+    }
+
+    /// The file name (without extension) for a title.
+    public nonisolated static func fileStem(for title: String) -> String {
+        var cleaned = title.trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-")
+            .components(separatedBy: .newlines).joined(separator: " ")
+        while cleaned.hasPrefix(".") { cleaned.removeFirst() }
+        cleaned = String(cleaned.prefix(100)).trimmingCharacters(in: .whitespaces)
+        return cleaned.isEmpty ? "Untitled" : cleaned
+    }
+
+    /// Renames an item's file to match its title, if it doesn't already.
+    /// Returns the new URL (the same one when nothing changed). Coordinated,
+    /// so it is safe in iCloud. Call it after saving a title change.
+    @discardableResult
+    public nonisolated static func rename(_ url: URL, toTitle title: String) async throws -> URL {
+        let target = uniqueURL(named: title, fileExtension: url.pathExtension,
+                               in: url.deletingLastPathComponent(), keeping: url)
+        guard target.standardizedFileURL.path != url.standardizedFileURL.path else { return url }
+        try await Task.detached {
+            var coordinationError: NSError?
+            var failure: Error?
+            let coordinator = NSFileCoordinator(filePresenter: nil)
+            coordinator.coordinate(writingItemAt: url, options: .forMoving,
+                                                             writingItemAt: target, options: .forReplacing,
+                                                             error: &coordinationError) { from, to in
+                do {
+                    try FileManager.default.moveItem(at: from, to: to)
+                    coordinator.item(at: from, didMoveTo: to)
+                } catch { failure = error }
+            }
+            if let coordinationError { throw coordinationError }
+            if let failure { throw failure }
+        }.value
+        return target
     }
 
     nonisolated static func moveAll(_ urls: [URL], to folder: URL, ubiquitous: Bool, fileExtension: String) async throws -> Int {

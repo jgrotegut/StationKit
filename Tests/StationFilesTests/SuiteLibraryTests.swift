@@ -103,3 +103,41 @@ final class SuiteLibraryTests: XCTestCase {
     }
 }
 #endif
+
+#if canImport(Darwin)
+import Foundation
+import Testing
+@testable import StationFiles
+
+@Suite struct FileNamingTests {
+    private func tempFolder() throws -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("naming-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
+    @Test func stemCleansTitles() {
+        #expect(SuiteLibrary.fileStem(for: "  Checkout: v2/final ") == "Checkout- v2-final")
+        #expect(SuiteLibrary.fileStem(for: ".hidden") == "hidden")
+        #expect(SuiteLibrary.fileStem(for: "   ") == "Untitled")
+        #expect(SuiteLibrary.fileStem(for: String(repeating: "a", count: 300)).count == 100)
+    }
+
+    @Test func renameFollowsTitleAndAvoidsClashes() async throws {
+        let folder = try tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let old = folder.appendingPathComponent("6E0F0C89-1E74.heval")
+        try Data("a".utf8).write(to: old)
+        try Data("b".utf8).write(to: folder.appendingPathComponent("Checkout.heval"))
+
+        let renamed = try await SuiteLibrary.rename(old, toTitle: "Checkout")
+        #expect(renamed.lastPathComponent == "Checkout 2.heval")
+        #expect(FileManager.default.fileExists(atPath: renamed.path))
+        #expect(!FileManager.default.fileExists(atPath: old.path))
+
+        // Same title again: nothing moves.
+        let again = try await SuiteLibrary.rename(renamed, toTitle: "Checkout")
+        #expect(again.lastPathComponent == "Checkout 2.heval")
+    }
+}
+#endif
