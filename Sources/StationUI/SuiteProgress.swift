@@ -37,6 +37,9 @@ private struct SuiteProgressModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            // The card blocks touches; this keeps VoiceOver and Voice Control
+            // from reaching the controls behind it too.
+            .accessibilityHidden(progress != nil)
             .overlay {
                 if let progress {
                     ZStack {
@@ -53,7 +56,9 @@ private struct SuiteProgressModifier: ViewModifier {
                 visible = false
                 guard progress != nil else { return }
                 try? await Task.sleep(for: .seconds(0.5))
-                if !Task.isCancelled { visible = true }
+                guard !Task.isCancelled, let progress else { return }
+                visible = true
+                AccessibilityNotification.Announcement(progress.title).post()
             }
     }
 }
