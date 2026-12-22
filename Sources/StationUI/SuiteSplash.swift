@@ -147,6 +147,24 @@ struct GlassShape<S: InsettableShape>: View {
     }
 }
 
+/// White in light mode and charcoal in dark, like the app icons. It starts as
+/// one flat colour, because that's all a launch screen can show: each app's
+/// `UILaunchScreen` uses the same two values, so nothing jumps. In dark mode
+/// the icons' soft gradient then fades in.
+struct SplashBackground: View {
+    var settled: Bool
+
+    var body: some View {
+        Color(light: 0xFFFFFF, dark: 0x1F2024)
+            .overlay {
+                LinearGradient(colors: [Color(light: 0xFFFFFF, dark: 0x2A2C31), Color(light: 0xFFFFFF, dark: 0x141416)],
+                               startPoint: .top, endPoint: .bottom)
+                    .opacity(settled ? 1 : 0)
+                    .animation(.easeOut(duration: 0.4), value: settled)
+            }
+    }
+}
+
 /// The launch animation. Put it above the app's root view and remove it in
 /// `onFinished` (for example with a 0.35 s fade).
 public struct SuiteSplashView: View {
@@ -168,7 +186,7 @@ public struct SuiteSplashView: View {
             // Far enough that each piece starts fully off screen.
             let offscreen = max(geo.size.width, geo.size.height) / 2 + Self.markSize
             ZStack {
-                Color(light: 0xFFFFFF, dark: 0x000000)
+                SplashBackground(settled: reduceMotion ? shown : !arrived.isEmpty)
                 SuiteMark(app: app, size: Self.markSize,
                           travel: recipe.pieces.indices.map { i in
                               reduceMotion || (i < arrived.count && arrived[i]) ? 0 : offscreen
