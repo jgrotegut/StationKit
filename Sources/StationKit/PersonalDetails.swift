@@ -83,8 +83,8 @@ public enum PersonalDetails {
     // MARK: The name model
 
     /// Whether names can be found in this text's language. The name model is
-    /// Apple's own download: a new device may not have it yet, and the iOS
-    /// Simulator never does. When false, say that names weren't checked.
+    /// Apple's own download: a new device or simulator may not have it
+    /// yet. When false, say that names weren't checked.
     public static func canFindNames(in passages: [Passage]) -> Bool {
         #if canImport(NaturalLanguage)
         let text = passages.map(\.text).joined(separator: "\n")

@@ -57,4 +57,4 @@ if ShareCheckSheet.needed(details: found, namesChecked: checked, nudge: nudge) {
 PersonalDetails.replace(found, in: note.text) // on a copy of the item, then build the AI text from the copy
 ```
 
-Set each evaluator's `name` to its label on that copy too. The check misses some names (lowercase ones, and names that are also words, such as Grace or Will), so never call the result anonymous. The iOS Simulator has no name model: there the sheet says "Names weren't checked".
+Open the system share sheet from the sheet's `onDismiss`, not from `share`: "Before you share" is still closing then, and iOS won't show a second sheet. Set each evaluator's `name` to its label on that copy too. The check misses some names (lowercase ones, and names that are also words, such as Grace or Will), so never call the result anonymous. A new device or simulator may not have the name model yet: until it arrives, usually within a minute or so of `prepare()`, the sheet says "Names weren't checked".
