@@ -42,3 +42,19 @@ Each app needs the iCloud Documents capability with its container, and an `NSUbi
 ## Numbers on findings (0.4.0)
 
 `FindingsDocument.Finding.metric` holds one number behind a finding (flat `metric_*` fields in the file): `Metric(value: 42, unit: "%", label: "drop-off at payment", n: 12400, nLabel: "sessions").summary` is "42% drop-off at payment · 12,400 sessions". `SuiteMethod` lists the method ids, including survey, analytics, ab-test, interviews, support and other for research from other tools (`app: import`). Files stay `rs: 1`; older readers skip the new fields.
+
+## Personal details (0.8.0)
+
+What goes to AI has likely names, emails and phone numbers replaced, unless "Remove Personal Details" is off (SUITE.md rule 5).
+
+```swift
+PersonalDetails.prepare()                    // at launch: fetches Apple's name model if it's missing
+Form { PersonalDetailsSetting() }            // the Settings section
+let labels = PersonalDetails.labels(for: evaluators.map(\.name))
+let found = PersonalDetails.isOn() ? PersonalDetails.find(in: passages, labels: labels) : []
+let checked = !PersonalDetails.isOn() || PersonalDetails.canFindNames(in: passages)
+if ShareCheckSheet.needed(details: found, namesChecked: checked, nudge: nudge) { /* show ShareCheckSheet */ }
+PersonalDetails.replace(found, in: note.text) // on a copy of the item, then build the AI text from the copy
+```
+
+Set each evaluator's `name` to its label on that copy too. The check misses some names (lowercase ones, and names that are also words, such as Grace or Will), so never call the result anonymous. The iOS Simulator has no name model: there the sheet says "Names weren't checked".
