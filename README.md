@@ -58,3 +58,17 @@ PersonalDetails.replace(found, in: note.text) // on a copy of the item, then bui
 ```
 
 Open the system share sheet from the sheet's `onDismiss`, not from `share`: "Before you share" is still closing then, and iOS won't show a second sheet. Set each evaluator's `name` to its label on that copy too. The check misses some names (lowercase ones, and names that are also words, such as Grace or Will), so never call the result anonymous. A new device or simulator may not have the name model yet: until it arrives, usually within a minute or so of `prepare()`, the sheet says "Names weren't checked".
+
+## Mac backgrounds (0.8.1)
+
+On the Mac the sidebar is light and the content area is darker, in light and dark mode. iPhone and iPad don't change.
+
+```swift
+NavigationSplitView {
+    sidebarList.suiteMacSidebar()
+} detail: {
+    detail.suiteMacContent()
+}
+```
+
+`StationPalette.groupedBackground` and `card` have their own Mac values to match, so views that already use them need no change.

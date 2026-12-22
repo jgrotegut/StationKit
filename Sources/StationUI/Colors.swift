@@ -115,6 +115,41 @@ public enum StationPalette {
     public static let ink = Color(light: 0x1C1C1E, dark: 0x1C1C1E)
     public static let notApplicable = Color(light: 0xAEAEB2, dark: 0x8E8E93)
     public static let unrated = Color(light: 0xE5E5EA, dark: 0x3A3A3C)
+    #if os(macOS)
+    // On the Mac the content area is darker than the sidebar beside it, in
+    // light and dark mode, so the two read as separate areas (Jason, Dec 2026).
+    public static let card = Color(light: 0xFFFFFF, dark: 0x262629)
+    public static let groupedBackground = Color(light: 0xE9EAEE, dark: 0x141416)
+    /// The Mac sidebar: lighter than `groupedBackground`.
+    public static let sidebar = Color(light: 0xFFFFFF, dark: 0x2C2C2F)
+    #else
     public static let card = Color(light: 0xFFFFFF, dark: 0x1C1C1E)
     public static let groupedBackground = Color(light: 0xF2F2F7, dark: 0x000000)
+    #endif
+}
+
+public extension View {
+    /// The light sidebar, on the Mac. Put it on the sidebar's list. Does
+    /// nothing on iPhone and iPad.
+    @ViewBuilder func suiteMacSidebar() -> some View {
+        #if os(macOS)
+        scrollContentBackground(.hidden)
+            .background(StationPalette.sidebar.ignoresSafeArea())
+        #else
+        self
+        #endif
+    }
+
+    /// The darker content area, on the Mac. Put it on the split view's detail
+    /// column: lists and forms inside it show this color too. Does nothing on
+    /// iPhone and iPad.
+    @ViewBuilder func suiteMacContent() -> some View {
+        #if os(macOS)
+        scrollContentBackground(.hidden)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(StationPalette.groupedBackground.ignoresSafeArea())
+        #else
+        self
+        #endif
+    }
 }
