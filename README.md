@@ -72,3 +72,7 @@ NavigationSplitView {
 ```
 
 `StationPalette.groupedBackground` and `card` have their own Mac values to match, so views that already use them need no change.
+
+## Fixed bottom buttons (0.8.3)
+
+`.suiteBottomBar { button }` on a list or scroll view keeps a button at the bottom with no strip behind it: rows fade into the background just above it. Use it in place of `safeAreaInset(edge: .bottom)` with `.background(.bar)`, and pass `inSheet: true` in a sheet.
