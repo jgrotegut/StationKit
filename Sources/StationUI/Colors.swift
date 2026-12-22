@@ -87,7 +87,8 @@ public extension Color {
 }
 
 /// Colours every Research Station app shares. Fills are pastel, so text on
-/// them is always dark `ink`. Each app adds its own accent.
+/// them is always dark `ink`. Each app adds its own accent, and nothing
+/// else: every gray, white and black comes from here (Jason, Dec 2026).
 public enum StationPalette {
     /// Severity fill for 0–4 (Nielsen, higher is worse).
     public static func severity(_ value: Int) -> Color {
@@ -114,7 +115,6 @@ public enum StationPalette {
     /// Text drawn on top of a pastel fill.
     public static let ink = Color(light: 0x1C1C1E, dark: 0x1C1C1E)
     public static let notApplicable = Color(light: 0xAEAEB2, dark: 0x8E8E93)
-    public static let unrated = Color(light: 0xE5E5EA, dark: 0x3A3A3C)
     #if os(macOS)
     // On the Mac the content area is darker than the sidebar beside it, in
     // light and dark mode, so the two read as separate areas (Jason, Dec 2026).
@@ -122,9 +122,14 @@ public enum StationPalette {
     public static let groupedBackground = Color(light: 0xE9EAEE, dark: 0x141416)
     /// The Mac sidebar: lighter than `groupedBackground`.
     public static let sidebar = Color(light: 0xFFFFFF, dark: 0x2C2C2F)
+    /// Neutral fill: not rated yet, neutral labels, filters that are off.
+    /// Darker than on iPhone, to show on the darker content area.
+    public static let unrated = Color(light: 0xD3D4DA, dark: 0x3A3A3C)
     #else
     public static let card = Color(light: 0xFFFFFF, dark: 0x1C1C1E)
     public static let groupedBackground = Color(light: 0xF2F2F7, dark: 0x000000)
+    /// Neutral fill: not rated yet, neutral labels, filters that are off.
+    public static let unrated = Color(light: 0xE5E5EA, dark: 0x3A3A3C)
     #endif
 }
 
