@@ -73,7 +73,9 @@ struct SuiteProgressCard: View {
                 ProgressView(value: Double(min(progress.done, progress.total)), total: Double(progress.total))
                 Text(line).font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
             } else {
+                // Hidden from VoiceOver, which would read its value as "1".
                 ProgressView().frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityHidden(true)
             }
         }
         .padding(20)
