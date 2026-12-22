@@ -9,8 +9,8 @@ public extension View {
     ///
     /// Put it on the list or scroll view. Don't give `bar` a background.
     /// - Parameters:
-    ///   - inSheet: true in a sheet, whose background on the Mac is the
-    ///     window's own.
+    ///   - inSheet: no longer needed: a sheet with `suiteMacSheet()` has the
+    ///     same color as the content area.
     ///   - background: the color behind the list, where it isn't the
     ///     system's: a panel that draws its own.
     func suiteBottomBar<Bar: View>(inSheet: Bool = false, background: Color? = nil,
@@ -19,6 +19,7 @@ public extension View {
             // The room for the fade is part of the bar, so an empty bar
             // leaves no gap.
             bar()
+                .frame(maxWidth: .infinity)
                 .padding(.top, BottomFade.room)
                 .background { BottomFade(color: background ?? BottomFade.color(inSheet: inSheet)) }
         }
@@ -45,7 +46,7 @@ private struct BottomFade: View {
 
     static func color(inSheet: Bool) -> Color {
         #if os(macOS)
-        inSheet ? Color(nsColor: .windowBackgroundColor) : StationPalette.groupedBackground
+        StationPalette.groupedBackground
         #else
         // The system's, so it follows the lighter gray of dark mode sheets.
         Color(uiColor: .systemGroupedBackground)

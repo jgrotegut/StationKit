@@ -87,3 +87,7 @@ Where the list draws its own background, pass it: `.suiteBottomBar(background: P
 - `success`, `warning` and `errorText` are for icons and messages.
 - `.severityChoice(value, isOn:)` draws a severity to choose; `.choice(fill:edge:isOn:)` draws an outcome the same way.
 - Text on a full pastel is `ink`; on anything else it's `.primary`.
+
+## Mac sheets (0.8.5)
+
+Put `.suiteMacSheet()` on the page of every sheet, inside its `NavigationStack`, on any page pushed there, and on the Settings window's view. It gives them the content gray instead of the system's window color, which takes a tint from the desktop picture.
