@@ -83,7 +83,11 @@ public struct ShareCheckSheet: View {
                     if let nudge {
                         row(nudge.title, nudge.detail) {
                             Button(nudge.button) { dismiss(); nudge.action() }
+                                #if os(iOS)
+                                // Beside plain text, so not by color alone.
                                 .buttonStyle(.borderless)
+                                .fontWeight(.semibold)
+                                #endif
                         }
                     }
                 } footer: {
@@ -92,6 +96,7 @@ public struct ShareCheckSheet: View {
             }
             .formStyle(.grouped)
             .navigationTitle("Before you share")
+            .suiteMacSheet()
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -159,6 +164,7 @@ struct PersonalDetailsReview: View {
         }
         .formStyle(.grouped)
         .navigationTitle("Personal details")
+        .suiteMacSheet()
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
