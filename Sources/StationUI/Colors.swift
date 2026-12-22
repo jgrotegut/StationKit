@@ -111,6 +111,10 @@ public enum StationPalette {
     /// Status icons that must reach 3:1 on white (system green/orange don't).
     public static let success = Color(light: 0x248A3D, dark: 0x30D158)
     public static let favorite = Color(light: 0xB25000, dark: 0xFF9F0A)
+    /// Something to look at, not a failure. The same orange as `favorite`.
+    public static let warning = favorite
+    /// Error text: at least 4.5:1 on every background in both modes.
+    public static let errorText = Color(light: 0xC62828, dark: 0xF4A6A6)
     public static let track = Color(light: 0xC7C7CC, dark: 0x48484A)
     /// Text drawn on top of a pastel fill.
     public static let ink = Color(light: 0x1C1C1E, dark: 0x1C1C1E)

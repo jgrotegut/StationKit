@@ -76,3 +76,14 @@ NavigationSplitView {
 ## Fixed bottom buttons (0.8.3)
 
 `.suiteBottomBar { button }` on a list or scroll view keeps a button at the bottom with no strip behind it: rows fade into the background just above it. Use it in place of `safeAreaInset(edge: .bottom)` with `.background(.bar)`, and pass `inSheet: true` in a sheet.
+
+Where the list draws its own background, pass it: `.suiteBottomBar(background: Palette.groupedBackground) { … }`. An empty bar leaves no gap (0.8.4).
+
+## What colors mean (0.8.4)
+
+- **Severity colors** are for severity, and for task outcomes (green, yellow, coral). Nothing else uses them: not steps, people or status labels.
+- **The app's highlight** is for the main button, what's selected, and what's current or in progress.
+- **Neutral** (`StationPalette.unrated`) is for labels and anything that is off or not rated.
+- `success`, `warning` and `errorText` are for icons and messages.
+- `.severityChoice(value, isOn:)` draws a severity to choose; `.choice(fill:edge:isOn:)` draws an outcome the same way.
+- Text on a full pastel is `ink`; on anything else it's `.primary`.
