@@ -8,18 +8,28 @@ public extension View {
     /// around the button, and earlier systems don't have it.
     ///
     /// Put it on the list or scroll view. Don't give `bar` a background.
-    /// - Parameter inSheet: true in a sheet, whose background on the Mac is
-    ///   the window's own.
-    func suiteBottomBar<Bar: View>(inSheet: Bool = false, @ViewBuilder bar: () -> Bar) -> some View {
-        // Space for the fade, so it doesn't dim the last row at the end of a list.
-        safeAreaInset(edge: .bottom, spacing: 20) {
-            bar().background { BottomFade(color: BottomFade.color(inSheet: inSheet)) }
+    /// - Parameters:
+    ///   - inSheet: true in a sheet, whose background on the Mac is the
+    ///     window's own.
+    ///   - background: the color behind the list, where it isn't the
+    ///     system's: a panel that draws its own.
+    func suiteBottomBar<Bar: View>(inSheet: Bool = false, background: Color? = nil,
+                                   @ViewBuilder bar: () -> Bar) -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            // The room for the fade is part of the bar, so an empty bar
+            // leaves no gap.
+            bar()
+                .padding(.top, BottomFade.room)
+                .background { BottomFade(color: background ?? BottomFade.color(inSheet: inSheet)) }
         }
     }
 }
 
 private struct BottomFade: View {
     static let height: CGFloat = 28
+    /// Most of the fade is below the end of the list, so it doesn't dim the
+    /// last row.
+    static let room: CGFloat = 20
     var color: Color
 
     var body: some View {
@@ -28,7 +38,7 @@ private struct BottomFade: View {
                 .frame(height: Self.height)
             color.ignoresSafeArea(edges: .bottom)
         }
-        .padding(.top, -Self.height)
+        .padding(.top, Self.room - Self.height)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
