@@ -117,6 +117,9 @@ public struct ShareCheckSheet: View {
         }
         #if os(iOS)
         .presentationDetents([.medium, .large])
+        // At half height iOS makes a sheet see-through, and the page's main
+        // button showed as a colored glow behind these pages.
+        .presentationBackground(Color(uiColor: .systemGroupedBackground))
         #else
         .frame(width: 460, height: 340)
         #endif
