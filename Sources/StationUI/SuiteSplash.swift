@@ -48,7 +48,7 @@ struct MarkRecipe {
             return MarkRecipe(
                 pieces: [
                     MarkPiece(rect: CGRect(x: 47, y: 18, width: 34, height: 64), radius: 10, fill: blue, from: CGVector(dx: 0, dy: 1), delay: 0),
-                    MarkPiece(rect: CGRect(x: 19, y: 20, width: 44, height: 44), radius: nil, fill: green, from: CGVector(dx: -0.3, dy: -1), delay: 0.18)
+                    MarkPiece(rect: CGRect(x: 19, y: 28, width: 44, height: 44), radius: nil, fill: green, from: CGVector(dx: -0.3, dy: -1), delay: 0.18)
                 ],
                 overlaps: [MarkOverlap(fill: 1, mask: 0)],
                 overlapColor: Color(light: 0xEEC654, dark: 0xF6D87F),
