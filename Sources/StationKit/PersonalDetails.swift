@@ -200,8 +200,7 @@ public enum PersonalDetails {
         tagger.enumerateTags(in: text.startIndex..<text.endIndex, unit: .word, scheme: .nameType,
                              options: [.omitWhitespace, .omitPunctuation, .joinNames]) { tag, range in
             if tag == .personalName {
-                let name = String(text[range]).trimmingCharacters(in: .whitespacesAndNewlines)
-                if name.count > 1, !isCode(name) { names.append(name) }
+                if let name = nameWithoutStudyWords(String(text[range])), !isCode(name) { names.append(name) }
             }
             return true
         }
@@ -210,6 +209,35 @@ public enum PersonalDetails {
         return []
         #endif
     }
+
+    /// The model reads short titles such as "Checkout redesign" as a first and
+    /// last name. Nil when every word is a study word; a lowercase study word
+    /// after a real name is dropped ("Dave redesign" is "Dave").
+    static func nameWithoutStudyWords(_ match: String) -> String? {
+        var words = match.split(whereSeparator: \.isWhitespace).map(String.init)
+        if words.allSatisfy({ studyWords.contains($0.lowercased()) }) { return nil }
+        while let last = words.last, studyWords.contains(last) { words.removeLast() }
+        let name = words.joined(separator: " ")
+        return name.count > 1 ? name : nil
+    }
+
+    /// Product and research words that open or close a title. Leave out any
+    /// that are also people's names (Page, Price, Case, Bell, Mark, Grace):
+    /// replacing one word too many is better than sending a name.
+    private static let studyWords: Set<String> = [
+        // Parts of a product
+        "account", "app", "banking", "basket", "booking", "calendar", "cart", "catalog", "checkout", "dashboard",
+        "delivery", "desktop", "download", "email", "filter", "filters", "form", "forms", "homepage", "inbox",
+        "login", "menu", "messaging", "mobile", "navigation", "notification", "notifications", "onboarding",
+        "payment", "payments", "pricing", "product", "profile", "registration", "reports", "returns", "search",
+        "settings", "shipping", "shopping", "signup", "subscription", "support", "tablet", "website", "wishlist",
+        "budget", "chat", "fitness", "insurance", "kiosk", "library", "loyalty", "news", "ticket", "tickets", "travel",
+        // Kinds of study and version
+        "analysis", "audit", "benchmark", "comparison", "concept", "design", "discovery", "evaluation", "example",
+        "experience", "feedback", "findings", "flow", "flows", "heuristic", "insights", "interview", "interviews",
+        "journey", "pilot", "project", "prototype", "redesign", "research", "results", "review", "session",
+        "sessions", "study", "survey", "test", "testing", "tests", "update", "usability", "version", "walkthrough"
+    ]
 
     /// A participant code (P1, P12) or one of our own labels, never a name.
     private static func isCode(_ text: String) -> Bool {

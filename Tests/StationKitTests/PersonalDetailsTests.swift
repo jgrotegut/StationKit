@@ -87,6 +87,17 @@ final class PersonalDetailsTests: XCTestCase {
         #endif
     }
 
+    func testStudyWordsAreNotPartOfAName() {
+        for title in ["Checkout redesign", "Search Redesign", "Example", "Menu feedback"] {
+            XCTAssertNil(PersonalDetails.nameWithoutStudyWords(title), title)
+        }
+        for (match, name) in [("Dave redesign", "Dave"), ("Fatima al-Sayed redesign", "Fatima al-Sayed"),
+                              ("Grace Page", "Grace Page"), ("Hunter Price", "Hunter Price"),
+                              ("Dana Banking", "Dana Banking"), ("maria lopez", "maria lopez")] {
+            XCTAssertEqual(PersonalDetails.nameWithoutStudyWords(match), name)
+        }
+    }
+
     #if canImport(NaturalLanguage)
     func testNamesInOrdinaryNotes() throws {
         try XCTSkipUnless(PersonalDetails.canFindNames(in: [.init(place: "", text: "She asked her manager to pay")]),
@@ -100,6 +111,7 @@ final class PersonalDetailsTests: XCTestCase {
 
     func testCodesAndOrdinaryWordsAreNotNames() {
         for text in ["P2 gave up at the promo code", "Evaluator 1 agreed", "The Save button is hidden below the fold",
+                     "Example: Checkout redesign", "Checkout redesign", "Cart flow", "Login review",
                      "Couldn't find Apply. Looked for 40 s", "Gave up and paid full price"] {
             XCTAssertEqual(found(text).map(\.text), [], text)
         }
